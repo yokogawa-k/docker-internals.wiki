@@ -10,7 +10,17 @@ Linux kernel 2.6.26 以降(fixme)追加されたネットワーク仮想化機�
 
 lxc や docker で使われてる技術の一つ
 
-Namespace には以下のがある模様 fixme
+### 以下のものが分離される(fixme)
+
+- Network device
+- ip address
+- routing table
+- filtering table
+- port numver
+- /proc/net
+- etc..
+
+### Namespace には以下のがある模様(fixme)
 
 - mount
 - uts
@@ -30,15 +40,6 @@ Namespace には以下のがある模様 fixme
 
 - 対応した kernel
 - iproute2
-
-### 分離されるもの(fixme)
-- Network device
-- ip address
-- routing table
-- filtering table
-- port numver
-- /proc/net
-- etc..
 
 bridge 作成
 -----------
