@@ -49,6 +49,7 @@ bridge 作成
 ```console
 # ip link add testbr type bridge
 # ip link set testbr up
+# # bridge に ip を振る意味はない
 # ip addr add 192.168.1.1/24 dev testbr
 ```
 
@@ -79,7 +80,6 @@ ip link set guest-veth01 netns testns01
 ip netns exec testns01 ip link set guest-veth01 up
 ip netns exec testns01 ip addr add 192.168.1.22/24 dev guest-veth01
 ip netns exec testns01 ip link show
-ip netns exec testns01 /bin/bash
 ```
 
 ### testns02 の作成
@@ -94,6 +94,7 @@ ip netns exec testns02 ip link set guest-veth02 up
 ip netns exec testns02 ip addr add 192.168.1.32/24 dev guest-veth02
 ip netns exec testns02 ip link show
 ip netns exec testns02 /bin/bash
+ping 192.168.1.22
 ```
 
 まくおさんを使った例
