@@ -16,20 +16,9 @@ lxc や docker で使われてる技術の一つ
 - ip address
 - routing table
 - filtering table
-- port numver
+- port number
 - /proc/net
 - etc..
-
-### Namespace には以下のがある模様(fixme)
-
-- mount
-- uts
-  - hostname
-  - domainname...
-- pid
-- ipc
-- uid
-- network
 
 今回作る構成
 ------------
@@ -38,7 +27,7 @@ lxc や docker で使われてる技術の一つ
 
 ### 今回必要なもの
 
-- 対応した kernel
+- NetworkNamespace に対応した kernel
 - iproute2
 
 bridge 作成
@@ -59,11 +48,11 @@ veth の追加
 ![Smaple03.png](img/LinuxNetworkNamespace-Sample03.png "Sample03")
 
 ```console
-ip link add host-veth01 type veth peer name guest-veth01
-ip link set dev host-veth01 master testbr
-ip link add host-veth02 type veth peer name guest-veth02
-ip link set dev host-veth02 master testbr
-bridge link show
+# ip link add host-veth01 type veth peer name guest-veth01
+# ip link set dev host-veth01 master testbr
+# ip link add host-veth02 type veth peer name guest-veth02
+# ip link set dev host-veth02 master testbr
+# bridge link show
 ```
 
 name space
@@ -74,12 +63,12 @@ name space
 ![Smaple04.png](img/LinuxNetworkNamespace-Sample04.png "Sample04")
 
 ```console
-ip netns
-ip netns add testns01
-ip link set guest-veth01 netns testns01
-ip netns exec testns01 ip link set guest-veth01 up
-ip netns exec testns01 ip addr add 192.168.1.22/24 dev guest-veth01
-ip netns exec testns01 ip link show
+# ip netns
+# ip netns add testns01
+# ip link set guest-veth01 netns testns01
+# ip netns exec testns01 ip link set guest-veth01 up
+# ip netns exec testns01 ip addr add 192.168.1.22/24 dev guest-veth01
+# ip netns exec testns01 ip link show
 ```
 
 ### testns02 の作成
@@ -87,14 +76,14 @@ ip netns exec testns01 ip link show
 ![Smaple05.png](img/LinuxNetworkNamespace-Sample05.png "Sample05")
 
 ```console
-ip netns
-ip netns add testns02
-ip link set guest-veth02 netns testns02
-ip netns exec testns02 ip link set guest-veth02 up
-ip netns exec testns02 ip addr add 192.168.1.32/24 dev guest-veth02
-ip netns exec testns02 ip link show
-ip netns exec testns02 /bin/bash
-ping 192.168.1.22
+# ip netns
+# ip netns add testns02
+# ip link set guest-veth02 netns testns02
+# ip netns exec testns02 ip link set guest-veth02 up
+# ip netns exec testns02 ip addr add 192.168.1.32/24 dev guest-veth02
+# ip netns exec testns02 ip link show
+# ip netns exec testns02 /bin/bash
+# ping 192.168.1.22
 ```
 
 まくおさんを使った例
@@ -102,38 +91,11 @@ ping 192.168.1.22
 
 テストで行うスクリプト
 
-```bash
-#!/bin/bash
-
-BRIGDE_NAME="testbr"
-# ip link add ${BRIGDE_NAME} type bridge
-# ip link set ${BRIGDE_NAME} up
-# ip addr add 192.168.1.1/24 dev ${BRIGDE_NAME}
-for i in {1..20};do
-  set -x
-  NUM=$(printf "%02d" ${i})
-  IPADDRESS=192.168.1.${i}2
-  HOST_DEV=host-veth${NUM}
-  GUEST_DEV=guest-veth${NUM}
-  NS_NAME=testns${NUM}
-  ip link add ${HOST_DEV} type veth peer name ${GUEST_DEV}
-  ip link set dev ${HOST_DEV} master ${BRIGDE_NAME}
-  ip link set ${HOST_DEV} up
-  ip netns add ${NS_NAME}
-  ip link set ${GUEST_DEV} netns ${NS_NAME}
-  ip netns exec ${NS_NAME} ip addr add ${IPADDRESS}/24 dev ${GUEST_DEV}
-  ip netns exec ${NS_NAME} ip link set ${GUEST_DEV} up
-  ip netns exec ${NS_NAME} ip route add 224.0.0.0/24 dev ${GUEST_DEV}
-  ip netns exec ${NS_NAME} /opt/local/app/makuosan/sbin/makuosan -b /opt/local/contents/ -U /opt/local/var/makuosan/makuo${NUM}.sock
-  # debug:
-  #  ip netns exec ${NS_NAME} /bin/bash
-  set +x
-done
-```
+```bash:github:yokogawa-k/docker-internals/sample/netns-makuosan.bash```
 
 結果
 
-```
+```console
 root@Ubuntu-14:~# ps aux|grep [m]akuo
 root      6902  0.0  0.0  19020   940 ?        S     2014   0:48 /opt/local/app/makuosan/sbin/makuosan -b /opt/local/contents/ -U /opt/local/var/makuosan/makuo01.sock
 root      6919  0.0  0.0  19020   952 ?        S     2014   0:47 /opt/local/app/makuosan/sbin/makuosan -b /opt/local/contents/ -U /opt/local/var/makuosan/makuo02.sock
