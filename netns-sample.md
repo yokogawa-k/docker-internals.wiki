@@ -69,24 +69,29 @@ name space
 ----------
 
 ### testns01 の作成
+
 ![Smaple04.png](img/LinuxNetworkNamespace-Sample04.png "Sample04")
 
 ```console
 ip netns
 ip netns add testns01
 ip link set guest-veth01 netns testns01
-ip netns exec testns01 ip link add 192.168.1.11/24 dev guest-veth01
-ip netns exec testns01 ip link add 192.168.1.11/24 dev guest-veth01
+ip netns exec testns01 ip link set guest-veth01 up
+ip netns exec testns01 ip addr add 192.168.1.22/24 dev guest-veth01
+ip netns exec testns01 ip link show
 ip netns exec testns01 /bin/bash
 ```
 
 ### testns02 の作成
+
 ![Smaple05.png](img/LinuxNetworkNamespace-Sample05.png "Sample05")
 
 ```console
 ip netns
 ip netns add testns02
 ip link set guest-veth02 netns testns02
+ip netns exec testns02 ip link set guest-veth02 up
+ip netns exec testns02 ip addr add 192.168.1.32/24 dev guest-veth02
 ip netns exec testns02 ip link show
 ip netns exec testns02 /bin/bash
 ```
