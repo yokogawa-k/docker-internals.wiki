@@ -34,14 +34,18 @@ daemontools や docker のセットアップはすでにされていることを
 
 ```console
 # apt-get install memcached
+# /etc/init.d/memcached stop
+# update-rc.d memcached disable
 ```
 
 ### セットアップ方法
 
 ```console
-# mkdir -pv /usr/klab/daemon/memcached/log/main
+# mkdir -pv /usr/klab/daemon/memcached/log/main /usr/klab/daemon/memcached/env
 # vi /usr/klab/daemon/memcached/run
 # vi /usr/klab/daemon/memcached/log/run
+# chmod -v +x /usr/klab/daemon/memcached/run /usr/klab/daemon/memcached/log/run
+# chown -Rv daemon:daemon /usr/klab/daemon/memcached/log/main
 ```
 
 ### 実行、停止
@@ -61,10 +65,12 @@ daemontools や docker のセットアップはすでにされていることを
 
 ## docker で構成した場合
 
-手順書として `Dockerfile` を作る
+とりあえずは、すごい chroot と思ってください。
+
+設計図となる `Dockerfile` を作る
 
 ```txt:Dockerfile
-FROM debian:latest
+FROM debian:jessie
 MAINTAINER Kazuya Yokogawa "yokogawa-k@klab.ocm"
 
 ENV DEBIAN_FRONTEND noninteractive
@@ -73,12 +79,15 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists
 
-CMD /usr/bin/memcached -u root -vv
+USER memcache
+CMD ["memcached", "-vv"]
 ```        
 
 ### セットアップ方法
 
 ```console
+$ mkdir -pv /usr/klab/docker/memcached
+$ vi Dockerfile
 $ docker build -t yokogawa/memcached ./
 ```
 
@@ -88,10 +97,12 @@ $ docker build -t yokogawa/memcached ./
 
 ```console
 $ # 実行
-$ docker run -d --name="memcached" yokogawa/memcached
+$ docker run -d --name="memcached" -p 11211:11211 yokogawa/memcached
 $ # 停止
 $ docker stop memcached
 ```
+
+※  memcached が SIGTERM をうまく制御していない[バグ](https://github.com/memcached/memcached/pull/88)のせいで、停止に時間がかかる。
 
 ### ログの確認
 
@@ -105,5 +116,6 @@ slab class   3: chunk size       152 perslab    6898
 ## 何が嬉しいか
 
 - Dockerfile が手順書になる（github などで簡単に管理できる）
-- ホストのLinuxディストリビューションに依存しない手順書が作れる
+- ホストの環境に依存しない手順書が作れる
+- 作った rootfs を tar で固めて(export)してやりとりできる
 
