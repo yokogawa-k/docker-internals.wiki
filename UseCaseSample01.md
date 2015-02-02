@@ -60,7 +60,7 @@ daemontools や docker のセットアップはすでにされていることを
 ### ログの確認
 
 ```console
-# tail /service/memcached/log/main/current | tain64local
+# tail /service/memcached/log/main/current | tai64nlocal
 ```
 
 ## docker で構成した場合
@@ -71,7 +71,7 @@ daemontools や docker のセットアップはすでにされていることを
 
 ```txt:Dockerfile
 FROM debian:jessie
-MAINTAINER Kazuya Yokogawa "yokogawa-k@klab.ocm"
+MAINTAINER Kazuya Yokogawa "yokogawa-k@klab.com"
 
 ENV DEBIAN_FRONTEND noninteractive
 RUN apt-get update \
